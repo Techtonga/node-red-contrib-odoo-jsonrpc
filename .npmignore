@@ -1,0 +1,11 @@
+.git
+.gitignore
+.github
+.vscode
+test/
+tests/
+*.test.js
+*.spec.js
+.eslintrc*
+.prettierrc*
+.editorconfig

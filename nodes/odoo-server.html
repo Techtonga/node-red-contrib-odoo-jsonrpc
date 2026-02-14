@@ -1,0 +1,104 @@
+<script type="text/javascript">
+  RED.nodes.registerType("odoo-server", {
+    category: "config",
+    defaults: {
+      name: { value: "" },
+      url: { value: "http://localhost:8069", required: true },
+      database: { value: "", required: true },
+      apiVersion: { value: "jsonrpc" },
+    },
+    credentials: {
+      username: { type: "text" },
+      password: { type: "password" },
+      apiKey: { type: "password" },
+    },
+    label: function () {
+      if (this.name) return this.name;
+      var db = this.database || "?";
+      var host = "odoo";
+      try {
+        host = new URL(this.url).hostname;
+      } catch (e) {}
+      return host + "/" + db;
+    },
+    oneditprepare: function () {
+      var node = this;
+      $("#node-config-input-apiVersion").on("change", function () {
+        var v = $(this).val();
+        if (v === "json2") {
+          $(".jsonrpc-fields").hide();
+          $(".json2-fields").show();
+        } else {
+          $(".jsonrpc-fields").show();
+          $(".json2-fields").hide();
+        }
+      });
+      // Trigger initial state
+      $("#node-config-input-apiVersion").trigger("change");
+    },
+  });
+</script>
+
+<script type="text/html" data-template-name="odoo-server">
+  <div class="form-row">
+    <label for="node-config-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-config-input-name" placeholder="My Odoo Server" />
+  </div>
+
+  <div class="form-row">
+    <label for="node-config-input-url"><i class="fa fa-globe"></i> URL</label>
+    <input type="text" id="node-config-input-url" placeholder="http://localhost:8069" />
+  </div>
+
+  <div class="form-row">
+    <label for="node-config-input-database"><i class="fa fa-database"></i> Database</label>
+    <input type="text" id="node-config-input-database" placeholder="mydb" />
+  </div>
+
+  <div class="form-row">
+    <label for="node-config-input-apiVersion"><i class="fa fa-code"></i> API Version</label>
+    <select id="node-config-input-apiVersion">
+      <option value="jsonrpc">JSON-RPC (Odoo 14-18)</option>
+      <option value="json2">JSON-2 (Odoo 19+)</option>
+    </select>
+  </div>
+
+  <div class="jsonrpc-fields">
+    <div class="form-row">
+      <label for="node-config-input-username"><i class="fa fa-user"></i> Username</label>
+      <input type="text" id="node-config-input-username" placeholder="admin" />
+    </div>
+    <div class="form-row">
+      <label for="node-config-input-password"><i class="fa fa-lock"></i> Password</label>
+      <input type="password" id="node-config-input-password" />
+    </div>
+  </div>
+
+  <div class="json2-fields" style="display:none">
+    <div class="form-row">
+      <label for="node-config-input-apiKey"><i class="fa fa-key"></i> API Key</label>
+      <input type="password" id="node-config-input-apiKey" placeholder="odoo_xxx..." />
+    </div>
+  </div>
+</script>
+
+<script type="text/html" data-help-name="odoo-server">
+  <p>Configuration node for connecting to an Odoo ERP server.</p>
+  <h3>Settings</h3>
+  <dl class="message-properties">
+    <dt>URL</dt>
+    <dd>Full URL of the Odoo instance (e.g., <code>http://localhost:8069</code>)</dd>
+    <dt>Database</dt>
+    <dd>Name of the Odoo database</dd>
+    <dt>API Version</dt>
+    <dd>
+      <b>JSON-RPC</b> (Odoo 14-18): Uses <code>/jsonrpc</code> endpoint with username + password<br />
+      <b>JSON-2</b> (Odoo 19+): Uses <code>/json/2/</code> endpoint with API key authentication
+    </dd>
+  </dl>
+  <h3>References</h3>
+  <ul>
+    <li><a href="https://www.odoo.com/documentation/17.0/developer/reference/external_api.html" target="_blank">Odoo 17 External API</a></li>
+    <li><a href="https://www.odoo.com/documentation/19.0/developer/reference/external_api.html" target="_blank">Odoo 19 JSON-2 API</a></li>
+  </ul>
+</script>

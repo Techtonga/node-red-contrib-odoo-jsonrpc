@@ -1,0 +1,97 @@
+[
+    {
+        "id": "flow_read_partners",
+        "type": "tab",
+        "label": "Odoo - Read Partners",
+        "disabled": false,
+        "info": "Example: Read company partners from Odoo using search_read"
+    },
+    {
+        "id": "inject_companies",
+        "type": "inject",
+        "z": "flow_read_partners",
+        "name": "Get companies",
+        "props": [
+            { "p": "domain", "v": "[[\"is_company\",\"=\",true]]", "vt": "json" },
+            { "p": "fields", "v": "[\"name\",\"email\",\"phone\",\"city\"]", "vt": "json" },
+            { "p": "limit", "v": "20", "vt": "num" }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "x": 150,
+        "y": 100,
+        "wires": [["api_search_read"]]
+    },
+    {
+        "id": "inject_all",
+        "type": "inject",
+        "z": "flow_read_partners",
+        "name": "Get all partners (limit 50)",
+        "props": [
+            { "p": "domain", "v": "[]", "vt": "json" },
+            { "p": "fields", "v": "[\"name\",\"email\"]", "vt": "json" },
+            { "p": "limit", "v": "50", "vt": "num" },
+            { "p": "order", "v": "name asc", "vt": "str" }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "x": 170,
+        "y": 160,
+        "wires": [["api_search_read"]]
+    },
+    {
+        "id": "api_search_read",
+        "type": "odoo-api",
+        "z": "flow_read_partners",
+        "name": "Read partners",
+        "server": "odoo_server_example",
+        "operation": "search_read",
+        "model": "res.partner",
+        "outputField": "payload",
+        "x": 400,
+        "y": 130,
+        "wires": [["debug_result", "count_results"]]
+    },
+    {
+        "id": "count_results",
+        "type": "function",
+        "z": "flow_read_partners",
+        "name": "Count results",
+        "func": "msg.payload = {\n    count: msg.payload.length,\n    model: msg.odoo.model,\n    operation: msg.odoo.operation\n};\nreturn msg;",
+        "x": 610,
+        "y": 170,
+        "wires": [["debug_count"]]
+    },
+    {
+        "id": "debug_result",
+        "type": "debug",
+        "z": "flow_read_partners",
+        "name": "Partners",
+        "active": true,
+        "tosidebar": true,
+        "x": 600,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "debug_count",
+        "type": "debug",
+        "z": "flow_read_partners",
+        "name": "Count",
+        "active": true,
+        "tosidebar": true,
+        "x": 790,
+        "y": 170,
+        "wires": []
+    },
+    {
+        "id": "odoo_server_example",
+        "type": "odoo-server",
+        "name": "My Odoo (change credentials)",
+        "url": "http://localhost:8069",
+        "database": "mydb",
+        "apiVersion": "jsonrpc"
+    }
+]

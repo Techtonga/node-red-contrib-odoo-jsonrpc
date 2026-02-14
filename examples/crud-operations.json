@@ -1,0 +1,121 @@
+[
+    {
+        "id": "flow_crud",
+        "type": "tab",
+        "label": "Odoo - CRUD Operations",
+        "disabled": false,
+        "info": "Example: Create, Read, Update, Delete operations on res.partner"
+    },
+    {
+        "id": "inject_create",
+        "type": "inject",
+        "z": "flow_crud",
+        "name": "Create partner",
+        "props": [
+            {
+                "p": "payload",
+                "v": "{\"name\":\"Test Partner\",\"email\":\"test@example.com\",\"is_company\":true,\"phone\":\"+40700000000\"}",
+                "vt": "json"
+            }
+        ],
+        "x": 150,
+        "y": 80,
+        "wires": [["api_create"]]
+    },
+    {
+        "id": "api_create",
+        "type": "odoo-api",
+        "z": "flow_crud",
+        "name": "Create",
+        "server": "odoo_server_crud",
+        "operation": "create",
+        "model": "res.partner",
+        "x": 350,
+        "y": 80,
+        "wires": [["debug_create", "prepare_write"]]
+    },
+    {
+        "id": "debug_create",
+        "type": "debug",
+        "z": "flow_crud",
+        "name": "New ID",
+        "active": true,
+        "x": 550,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "prepare_write",
+        "type": "function",
+        "z": "flow_crud",
+        "name": "Prepare update",
+        "func": "// payload contains the new record ID\nvar newId = msg.payload;\nif (Array.isArray(newId)) newId = newId[0];\nmsg.ids = [newId];\nmsg.values = { phone: \"+40711111111\", city: \"Bucharest\" };\nmsg.operation = \"write\";\nreturn msg;",
+        "x": 570,
+        "y": 120,
+        "wires": [["api_write"]]
+    },
+    {
+        "id": "api_write",
+        "type": "odoo-api",
+        "z": "flow_crud",
+        "name": "Update",
+        "server": "odoo_server_crud",
+        "operation": "write",
+        "model": "res.partner",
+        "x": 750,
+        "y": 120,
+        "wires": [["debug_write"]]
+    },
+    {
+        "id": "debug_write",
+        "type": "debug",
+        "z": "flow_crud",
+        "name": "Write result",
+        "active": true,
+        "x": 930,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "inject_count",
+        "type": "inject",
+        "z": "flow_crud",
+        "name": "Count partners",
+        "props": [
+            { "p": "domain", "v": "[[\"is_company\",\"=\",true]]", "vt": "json" }
+        ],
+        "x": 150,
+        "y": 220,
+        "wires": [["api_count"]]
+    },
+    {
+        "id": "api_count",
+        "type": "odoo-api",
+        "z": "flow_crud",
+        "name": "Count",
+        "server": "odoo_server_crud",
+        "operation": "search_count",
+        "model": "res.partner",
+        "x": 350,
+        "y": 220,
+        "wires": [["debug_count_crud"]]
+    },
+    {
+        "id": "debug_count_crud",
+        "type": "debug",
+        "z": "flow_crud",
+        "name": "Count",
+        "active": true,
+        "x": 550,
+        "y": 220,
+        "wires": []
+    },
+    {
+        "id": "odoo_server_crud",
+        "type": "odoo-server",
+        "name": "My Odoo (change credentials)",
+        "url": "http://localhost:8069",
+        "database": "mydb",
+        "apiVersion": "jsonrpc"
+    }
+]

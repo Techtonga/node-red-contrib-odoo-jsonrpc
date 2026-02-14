@@ -1,0 +1,136 @@
+<script type="text/javascript">
+  RED.nodes.registerType("odoo-api", {
+    category: "Odoo",
+    color: "#714B67",
+    defaults: {
+      name: { value: "" },
+      server: { value: "", type: "odoo-server", required: true },
+      operation: { value: "search_read" },
+      model: { value: "" },
+      outputField: { value: "payload" },
+    },
+    inputs: 1,
+    outputs: 1,
+    icon: "db.svg",
+    paletteLabel: "odoo api",
+    label: function () {
+      if (this.name) return this.name;
+      var op = this.operation || "search_read";
+      var model = this.model || "";
+      return model ? op + " " + model : "odoo " + op;
+    },
+    oneditprepare: function () {},
+  });
+</script>
+
+<script type="text/html" data-template-name="odoo-api">
+  <div class="form-row">
+    <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+    <input type="text" id="node-input-name" placeholder="Name" />
+  </div>
+
+  <div class="form-row">
+    <label for="node-input-server"><i class="fa fa-server"></i> Server</label>
+    <input type="text" id="node-input-server" />
+  </div>
+
+  <div class="form-row">
+    <label for="node-input-operation"><i class="fa fa-cog"></i> Operation</label>
+    <select id="node-input-operation">
+      <option value="search_read">search_read</option>
+      <option value="read">read</option>
+      <option value="search_count">search_count</option>
+      <option value="create">create</option>
+      <option value="write">write</option>
+      <option value="unlink">unlink</option>
+      <option value="execute_kw">execute_kw (custom method)</option>
+      <option value="call_button">call_button (action/button)</option>
+    </select>
+  </div>
+
+  <div class="form-row">
+    <label for="node-input-model"><i class="fa fa-cube"></i> Model</label>
+    <input type="text" id="node-input-model" placeholder="res.partner (or set via msg.model)" />
+  </div>
+
+  <div class="form-row">
+    <label for="node-input-outputField"><i class="fa fa-sign-out"></i> Output</label>
+    <input type="text" id="node-input-outputField" placeholder="payload" />
+  </div>
+</script>
+
+<script type="text/html" data-help-name="odoo-api">
+  <p>Execute operations on Odoo models (CRUD, search, custom methods).</p>
+
+  <h3>Operations</h3>
+
+  <h4>search_read</h4>
+  <p>Search and read records.</p>
+  <dl class="message-properties">
+    <dt>msg.domain <span class="property-type">array</span></dt>
+    <dd>Odoo domain filter, e.g., <code>[["is_company","=",true]]</code></dd>
+    <dt>msg.fields <span class="property-type">array</span></dt>
+    <dd>Fields to return, e.g., <code>["name","email"]</code></dd>
+    <dt>msg.limit <span class="property-type">number</span></dt>
+    <dd>Max records to return</dd>
+    <dt>msg.offset <span class="property-type">number</span></dt>
+    <dd>Skip first N records</dd>
+    <dt>msg.order <span class="property-type">string</span></dt>
+    <dd>Sort order, e.g., <code>"name asc"</code></dd>
+  </dl>
+
+  <h4>create</h4>
+  <dl class="message-properties">
+    <dt>msg.payload <span class="property-type">object</span></dt>
+    <dd>Values for the new record, e.g., <code>{"name":"John","email":"j@x.com"}</code></dd>
+  </dl>
+  <p>Returns the new record ID.</p>
+
+  <h4>write</h4>
+  <dl class="message-properties">
+    <dt>msg.ids <span class="property-type">array</span></dt>
+    <dd>Record IDs to update</dd>
+    <dt>msg.values <span class="property-type">object</span></dt>
+    <dd>Values to update</dd>
+  </dl>
+
+  <h4>unlink</h4>
+  <dl class="message-properties">
+    <dt>msg.ids <span class="property-type">array</span></dt>
+    <dd>Record IDs to delete</dd>
+  </dl>
+
+  <h4>execute_kw (custom method)</h4>
+  <dl class="message-properties">
+    <dt>msg.method <span class="property-type">string</span></dt>
+    <dd>Method name, e.g., <code>"action_confirm"</code></dd>
+    <dt>msg.args <span class="property-type">array</span></dt>
+    <dd>Positional arguments</dd>
+    <dt>msg.kwargs <span class="property-type">object</span></dt>
+    <dd>Keyword arguments</dd>
+  </dl>
+
+  <h4>call_button</h4>
+  <dl class="message-properties">
+    <dt>msg.ids <span class="property-type">array</span></dt>
+    <dd>Record IDs</dd>
+    <dt>msg.button <span class="property-type">string</span></dt>
+    <dd>Button/action name, e.g., <code>"action_confirm"</code></dd>
+  </dl>
+
+  <h3>Output</h3>
+  <dl class="message-properties">
+    <dt>msg.payload <span class="property-type">any</span></dt>
+    <dd>Result of the operation</dd>
+    <dt>msg.odoo <span class="property-type">object</span></dt>
+    <dd>Metadata: model, operation, timestamp</dd>
+  </dl>
+
+  <h3>Tips</h3>
+  <ul>
+    <li>Model can be set in the node config or dynamically via <code>msg.model</code></li>
+    <li>Operation can be overridden via <code>msg.operation</code></li>
+    <li>Use <code>execute_kw</code> to call any custom method on a model</li>
+    <li>Use <code>call_button</code> to trigger workflow actions (e.g., <code>action_confirm</code> on sale.order)</li>
+  </ul>
+</script>

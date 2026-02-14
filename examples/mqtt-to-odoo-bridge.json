@@ -1,0 +1,121 @@
+[
+    {
+        "id": "flow_mqtt_bridge",
+        "type": "tab",
+        "label": "Odoo - MQTT IoT Bridge",
+        "disabled": false,
+        "info": "Example: Bridge MQTT IoT events to Odoo. Handles tool pickup/return, QR validation, and device heartbeat."
+    },
+    {
+        "id": "mqtt_events",
+        "type": "mqtt in",
+        "z": "flow_mqtt_bridge",
+        "name": "Container events",
+        "topic": "devices/+/events",
+        "qos": "1",
+        "datatype": "json",
+        "x": 150,
+        "y": 80,
+        "wires": [["event_bridge"]]
+    },
+    {
+        "id": "mqtt_qr",
+        "type": "mqtt in",
+        "z": "flow_mqtt_bridge",
+        "name": "QR scans",
+        "topic": "devices/+/validate",
+        "qos": "1",
+        "datatype": "json",
+        "x": 140,
+        "y": 160,
+        "wires": [["event_bridge"]]
+    },
+    {
+        "id": "mqtt_heartbeat",
+        "type": "mqtt in",
+        "z": "flow_mqtt_bridge",
+        "name": "Heartbeat",
+        "topic": "devices/+/status/heartbeat",
+        "qos": "0",
+        "datatype": "json",
+        "x": 140,
+        "y": 240,
+        "wires": [["event_bridge"]]
+    },
+    {
+        "id": "event_bridge",
+        "type": "odoo-event",
+        "z": "flow_mqtt_bridge",
+        "name": "Odoo Event Bridge",
+        "server": "odoo_server_bridge",
+        "rentalModel": "rental.order",
+        "containerModel": "equipment.container",
+        "x": 400,
+        "y": 160,
+        "wires": [["debug_bridge", "process_result"]]
+    },
+    {
+        "id": "debug_bridge",
+        "type": "debug",
+        "z": "flow_mqtt_bridge",
+        "name": "Event result",
+        "active": true,
+        "x": 630,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "process_result",
+        "type": "switch",
+        "z": "flow_mqtt_bridge",
+        "name": "Route by event",
+        "property": "odoo_event.type",
+        "rules": [
+            { "t": "eq", "v": "qr_validated", "vt": "str" },
+            { "t": "eq", "v": "tool_taken", "vt": "str" },
+            { "t": "eq", "v": "tool_returned", "vt": "str" }
+        ],
+        "x": 640,
+        "y": 200,
+        "wires": [["mqtt_unlock"], ["notify_pickup"], ["notify_return"]]
+    },
+    {
+        "id": "mqtt_unlock",
+        "type": "mqtt out",
+        "z": "flow_mqtt_bridge",
+        "name": "Unlock command",
+        "topic": "",
+        "qos": "1",
+        "x": 860,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "notify_pickup",
+        "type": "debug",
+        "z": "flow_mqtt_bridge",
+        "name": "Tool picked up",
+        "active": true,
+        "x": 860,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "notify_return",
+        "type": "debug",
+        "z": "flow_mqtt_bridge",
+        "name": "Tool returned",
+        "active": true,
+        "x": 860,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "odoo_server_bridge",
+        "type": "odoo-server",
+        "name": "My Odoo (change credentials)",
+        "url": "http://localhost:8069",
+        "database": "mydb",
+        "apiVersion": "jsonrpc"
+    }
+]
